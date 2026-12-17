@@ -111,7 +111,7 @@ class AdminAcademicManagementTest extends TestCase
             'grade_id' => $grade->id,
             'subject_id' => $subject->id,
         ]);
-        Book::create([
+        $book = Book::create([
             'title' => 'كتاب مرتبط',
             'description' => null,
             'grade_subject_id' => $gradeSubject->id,
@@ -133,7 +133,7 @@ class AdminAcademicManagementTest extends TestCase
 
         $this->assertDatabaseHas('stages', ['id' => $stage->id]);
         $this->assertDatabaseHas('grades', ['id' => $grade->id]);
-        $this->assertDatabaseHas('books', ['id' => 1, 'grade_subject_id' => $gradeSubject->id]);
+        $this->assertDatabaseHas('books', ['id' => $book->id, 'grade_subject_id' => $gradeSubject->id]);
     }
 
     public function test_stage_and_grade_management_routes_are_admin_only(): void
