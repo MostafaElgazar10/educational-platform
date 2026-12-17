@@ -41,8 +41,12 @@ class GradeSubject extends Model
 
     public function teachers(): BelongsToMany
     {
-        return $this->belongsToMany(User::class, 'teacher_grade_subject')
-            ->withTimestamps();
+        return $this->belongsToMany(
+            User::class,
+            'teacher_grade_subject',
+            'grade_subject_id',
+            'teacher_id'
+        )->withTimestamps();
     }
 
     public function books(): HasMany
