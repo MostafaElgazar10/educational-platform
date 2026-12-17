@@ -22,15 +22,9 @@ class BookController extends Controller
             'files',
         ])->latest()->paginate(10);
 
-        $gradeSubjects = GradeSubject::with([
-            'grade.stage',
-            'subject',
-        ])->get();
+        $gradeSubjects = GradeSubject::with(['grade.stage', 'subject'])->get();
 
-        return view('admin.books.index', compact(
-            'books',
-            'gradeSubjects'
-        ));
+        return view('admin.books.index', compact('books', 'gradeSubjects'));
     }
 
     public function store(Request $request)
@@ -48,23 +42,17 @@ class BookController extends Controller
         $validated['is_published'] = $request->boolean('is_published');
 
         if ($request->hasFile('cover_image')) {
-            $validated['cover_image'] = $request->file('cover_image')
-                ->store('books/covers', 'public');
+            $validated['cover_image'] = $request->file('cover_image')->store('books/covers', 'public');
         }
 
         unset($validated['files']);
-
         $book = Book::create($validated);
 
-        if ($request->hasFile('files')) {
-            foreach ($request->file('files') as $file) {
-                $this->saveBookFile($book, $file);
-            }
+        foreach ($request->file('files', []) as $file) {
+            $this->saveBookFile($book, $file);
         }
 
-        return redirect()
-            ->route('admin.books.index')
-            ->with('success', 'تم إضافة الكتاب بنجاح.');
+        return redirect()->route('admin.books.index')->with('success', 'تم إضافة الكتاب بنجاح.');
     }
 
     public function update(Request $request, Book $book)
@@ -85,23 +73,17 @@ class BookController extends Controller
                 Storage::disk('public')->delete($book->cover_image);
             }
 
-            $validated['cover_image'] = $request->file('cover_image')
-                ->store('books/covers', 'public');
+            $validated['cover_image'] = $request->file('cover_image')->store('books/covers', 'public');
         }
 
         unset($validated['files']);
-
         $book->update($validated);
 
-        if ($request->hasFile('files')) {
-            foreach ($request->file('files') as $file) {
-                $this->saveBookFile($book, $file);
-            }
+        foreach ($request->file('files', []) as $file) {
+            $this->saveBookFile($book, $file);
         }
 
-        return redirect()
-            ->route('admin.books.index')
-            ->with('success', 'تم تحديث بيانات الكتاب بنجاح.');
+        return redirect()->route('admin.books.index')->with('success', 'تم تحديث بيانات الكتاب بنجاح.');
     }
 
     public function destroy(Book $book)
@@ -115,12 +97,12 @@ class BookController extends Controller
         }
 
         DB::afterCommit(static function () use ($coverPath, $filePaths): void {
-            $paths = array_filter(
-                [$coverPath, ...$filePaths],
-                static fn (mixed $path): bool => is_string($path) && $path !== '',
-            );
+            if ($coverPath) {
+                Storage::disk('public')->delete($coverPath);
+            }
 
-            foreach ($paths as $path) {
+            foreach ($filePaths as $path) {
+                Storage::disk('local')->delete($path);
                 Storage::disk('public')->delete($path);
             }
         });
@@ -131,58 +113,34 @@ class BookController extends Controller
             'قام أحد الأدمن بحذف الكتاب: '.$bookTitle,
         );
 
-        return redirect()
-            ->route('admin.books.index')
-            ->with('success', 'تم حذف الكتاب بنجاح.');
+        return redirect()->route('admin.books.index')->with('success', 'تم حذف الكتاب بنجاح.');
     }
 
-    private function saveBookFile(Book $book, $file)
+    private function saveBookFile(Book $book, $file): void
     {
-        $path = $file->store('books/files', 'public');
+        $path = $file->store('books/files', 'local');
 
         BookFile::create([
             'book_id' => $book->id,
             'file_name' => $file->getClientOriginalName(),
             'file_path' => $path,
-            'file_type' => $file->getClientMimeType(),
+            'file_type' => 'application/pdf',
             'file_size' => $file->getSize(),
         ]);
     }
 
-    /**
-     * عرض صفحة إضافة كتاب جديد.
-     */
     public function create()
     {
-        $gradeSubjects = GradeSubject::with([
-            'grade.stage',
-            'subject',
-        ])
-            ->get();
+        $gradeSubjects = GradeSubject::with(['grade.stage', 'subject'])->get();
 
         return view('admin.books.create', compact('gradeSubjects'));
     }
 
-    /**
-     * عرض صفحة تعديل كتاب.
-     */
     public function edit(Book $book)
     {
-        $book->load([
-            'gradeSubject.grade.stage',
-            'gradeSubject.subject',
-            'files',
-            'teacher',
-        ]);
+        $book->load(['gradeSubject.grade.stage', 'gradeSubject.subject', 'files', 'teacher']);
+        $gradeSubjects = GradeSubject::with(['grade.stage', 'subject'])->get();
 
-        $gradeSubjects = GradeSubject::with([
-            'grade.stage',
-            'subject',
-        ])->get();
-
-        return view('admin.books.edit', compact(
-            'book',
-            'gradeSubjects'
-        ));
+        return view('admin.books.edit', compact('book', 'gradeSubjects'));
     }
 }
