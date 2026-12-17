@@ -16,7 +16,7 @@ class TeacherController extends Controller
     {
         $query = User::query()
             ->where('role', 'teacher')
-            ->withCount(['books', 'exams']);
+            ->withCount(['books', 'exams', 'teachingAssignments']);
 
         if ($search = trim((string) $request->input('search'))) {
             $query->where(function ($builder) use ($search) {
