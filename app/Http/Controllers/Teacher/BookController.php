@@ -151,7 +151,7 @@ class BookController extends Controller
 
         DB::transaction(function () use ($book, $paths, $cover): void {
             if (! $book->delete()) {
-                throw new \\RuntimeException('Unable to delete the book record.');
+                throw new \RuntimeException('Unable to delete the book record.');
             }
 
             DB::afterCommit(static function () use ($paths, $cover): void {
