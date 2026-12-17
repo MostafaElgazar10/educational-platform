@@ -58,8 +58,10 @@ class StageController extends Controller
     public function destroy(Stage $stage)
     {
         $hasPublishedContent = $stage->grades()
-            ->whereHas('gradeSubjects.books')
-            ->orWhereHas('gradeSubjects.exams')
+            ->where(function ($query) {
+                $query->whereHas('gradeSubjects.books')
+                    ->orWhereHas('gradeSubjects.exams');
+            })
             ->exists();
 
         if ($hasPublishedContent) {
