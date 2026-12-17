@@ -1,9 +1,9 @@
 <?php
 
-namespace Database\Seeders;
+namespace Database\\Seeders;
 
-use App\Models\User;
-use Illuminate\Database\Seeder;
+use App\\Models\\User;
+use Illuminate\\Database\\Seeder;
 use RuntimeException;
 
 class AdminUserSeeder extends Seeder
@@ -16,13 +16,24 @@ class AdminUserSeeder extends Seeder
         $email = config('admin.email');
         $password = config('admin.password');
 
-        if (blank($email) || blank($password)) {
+        if (blank($email)) {
             throw new RuntimeException(
-                'Set ADMIN_EMAIL and ADMIN_PASSWORD in your .env file before running AdminUserSeeder.'
+                'Set ADMIN_EMAIL in your .env file before running AdminUserSeeder.'
             );
         }
 
-        if (mb_strlen($password) < 12) {
+        // A password does not need to be stored in .env. Prompt securely instead.
+        if (blank($password)) {
+            if (! $this->command) {
+                throw new RuntimeException(
+                    'ADMIN_PASSWORD is not configured and no console is available for a secure password prompt.'
+                );
+            }
+
+            $password = $this->command->secret('Enter a new admin password (minimum 12 characters)');
+        }
+
+        if (blank($password) || mb_strlen($password) < 12) {
             throw new RuntimeException('ADMIN_PASSWORD must contain at least 12 characters.');
         }
 
