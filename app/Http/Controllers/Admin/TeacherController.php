@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\GradeSubject;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
@@ -33,6 +35,53 @@ class TeacherController extends Controller
         $teachers = $query->latest('id')->paginate(15)->withQueryString();
 
         return view('admin.teachers.index', compact('teachers'));
+    }
+
+    public function assignments(User $teacher)
+    {
+        abort_unless($teacher->role === 'teacher', 404);
+
+        $gradeSubjects = GradeSubject::query()
+            ->with(['grade.stage', 'subject'])
+            ->orderBy('grade_id')
+            ->orderBy('subject_id')
+            ->get();
+
+        $assignedIds = $teacher->teachingAssignments()->pluck('grade_subject.id')->all();
+
+        return view('admin.teachers.assignments', compact('teacher', 'gradeSubjects', 'assignedIds'));
+    }
+
+    public function updateAssignments(Request $request, User $teacher)
+    {
+        abort_unless($teacher->role === 'teacher', 404);
+
+        $data = $request->validate([
+            'grade_subject_ids' => ['nullable', 'array'],
+            'grade_subject_ids.*' => ['integer', 'distinct', 'exists:grade_subject,id'],
+        ]);
+
+        $ids = collect($data['grade_subject_ids'] ?? [])->map(fn ($id) => (int) $id)->unique()->values();
+        $currentIds = $teacher->teachingAssignments()->pluck('grade_subject.id')->map(fn ($id) => (int) $id)->sort()->values();
+
+        DB::transaction(function () use ($teacher, $ids, $currentIds): void {
+            $newIds = $ids->sort()->values();
+
+            if ($currentIds->all() !== $newIds->all()) {
+                $teacher->teachingAssignments()->sync($newIds->all());
+
+                activity('teacher_assignments')
+                    ->performedOn($teacher)
+                    ->withProperties([
+                        'previous_grade_subject_ids' => $currentIds->all(),
+                        'new_grade_subject_ids' => $newIds->all(),
+                    ])
+                    ->log('تم تحديث المواد والصفوف المسندة للمعلم');
+            }
+        });
+
+        return redirect()->route('admin.teachers.assignments', $teacher)
+            ->with('success', 'تم حفظ المواد والصفوف المسندة للمعلم بنجاح.');
     }
 
     public function create()
