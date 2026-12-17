@@ -1,9 +1,10 @@
-
 <?php
 
 use App\Http\Controllers\Admin\ActivityLogController;
 use App\Http\Controllers\Admin\AdminNotificationController;
 use App\Http\Controllers\Admin\BookController;
+use App\Http\Controllers\Admin\GradeController;
+use App\Http\Controllers\Admin\StageController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\SubjectController;
 use Illuminate\Support\Facades\Route;
@@ -21,19 +22,10 @@ Route::get('/', function () {
 // ==============================
 
 Route::middleware('guest')->group(function () {
-
-    Route::get('/login', [AuthController::class, 'showLogin'])
-        ->name('login');
-
-    Route::post('/login', [AuthController::class, 'login'])
-        ->name('login.store');
-
-    Route::get('/register', [AuthController::class, 'showRegister'])
-        ->name('register');
-
-    Route::post('/register', [AuthController::class, 'register'])
-        ->name('register.store');
-
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'login'])->name('login.store');
+    Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
+    Route::post('/register', [AuthController::class, 'register'])->name('register.store');
 });
 
 // ==============================
@@ -41,127 +33,61 @@ Route::middleware('guest')->group(function () {
 // ==============================
 
 Route::middleware('auth')->group(function () {
-
-    // Logout
-    Route::post('/logout', [AuthController::class, 'logout'])
-        ->name('logout');
-
-    // ==============================
-    // Admin Routes
-    // ==============================
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
     Route::middleware('role:admin')
         ->prefix('admin')
         ->name('admin.')
         ->group(function () {
+            Route::get('/dashboard', fn () => view('dashboard.admin'))->name('dashboard');
 
-            // Dashboard
-            Route::get('/dashboard', function () {
-                return view('dashboard.admin');
-            })->name('dashboard');
+            // Stages Management
+            Route::get('/stages', [StageController::class, 'index'])->name('stages.index');
+            Route::get('/stages/create', [StageController::class, 'create'])->name('stages.create');
+            Route::post('/stages', [StageController::class, 'store'])->name('stages.store');
+            Route::get('/stages/{stage}/edit', [StageController::class, 'edit'])->name('stages.edit');
+            Route::put('/stages/{stage}', [StageController::class, 'update'])->name('stages.update');
+            Route::delete('/stages/{stage}', [StageController::class, 'destroy'])->name('stages.destroy');
 
-            // ==============================
+            // Grades Management
+            Route::get('/grades', [GradeController::class, 'index'])->name('grades.index');
+            Route::get('/grades/create', [GradeController::class, 'create'])->name('grades.create');
+            Route::post('/grades', [GradeController::class, 'store'])->name('grades.store');
+            Route::get('/grades/{grade}/edit', [GradeController::class, 'edit'])->name('grades.edit');
+            Route::put('/grades/{grade}', [GradeController::class, 'update'])->name('grades.update');
+            Route::delete('/grades/{grade}', [GradeController::class, 'destroy'])->name('grades.destroy');
+
             // Subjects Management
-            // ==============================
+            Route::get('/subjects', [SubjectController::class, 'index'])->name('subjects.index');
+            Route::get('/subjects/create', [SubjectController::class, 'create'])->name('subjects.create');
+            Route::post('/subjects', [SubjectController::class, 'store'])->name('subjects.store');
+            Route::get('/subjects/{subject}/edit', [SubjectController::class, 'edit'])->name('subjects.edit');
+            Route::put('/subjects/{subject}', [SubjectController::class, 'update'])->name('subjects.update');
+            Route::delete('/subjects/{subject}', [SubjectController::class, 'destroy'])->name('subjects.destroy');
 
-            // عرض المواد
-            Route::get('/subjects', [SubjectController::class, 'index'])
-                ->name('subjects.index');
-
-            // صفحة إضافة مادة
-            Route::get('/subjects/create', [SubjectController::class, 'create'])
-                ->name('subjects.create');
-
-            // حفظ مادة جديدة
-            Route::post('/subjects', [SubjectController::class, 'store'])
-                ->name('subjects.store');
-
-            // صفحة تعديل مادة
-            Route::get('/subjects/{subject}/edit', [SubjectController::class, 'edit'])
-                ->name('subjects.edit');
-
-            // تحديث مادة
-            Route::put('/subjects/{subject}', [SubjectController::class, 'update'])
-                ->name('subjects.update');
-
-            // حذف مادة
-            Route::delete('/subjects/{subject}', [SubjectController::class, 'destroy'])
-                ->name('subjects.destroy');
-
-            // ==============================
             // Books Management
-            // ==============================
+            Route::get('/books', [BookController::class, 'index'])->name('books.index');
+            Route::get('/books/create', [BookController::class, 'create'])->name('books.create');
+            Route::post('/books', [BookController::class, 'store'])->name('books.store');
+            Route::get('/books/{book}/edit', [BookController::class, 'edit'])->name('books.edit');
+            Route::put('/books/{book}', [BookController::class, 'update'])->name('books.update');
+            Route::delete('/books/{book}', [BookController::class, 'destroy'])->name('books.destroy');
 
-            // عرض الكتب
-            Route::get('/books', [BookController::class, 'index'])
-                ->name('books.index');
+            Route::get('/notifications', [AdminNotificationController::class, 'index'])->name('notifications.index');
+            Route::patch('/notifications/read-all', [AdminNotificationController::class, 'markAllAsRead'])->name('notifications.read-all');
+            Route::patch('/notifications/{notification}/read', [AdminNotificationController::class, 'markAsRead'])->name('notifications.read');
 
-            // صفحة إضافة كتاب
-            Route::get('/books/create', [BookController::class, 'create'])
-                ->name('books.create');
-
-            // حفظ كتاب جديد
-            Route::post('/books', [BookController::class, 'store'])
-                ->name('books.store');
-
-            // صفحة تعديل كتاب
-            Route::get('/books/{book}/edit', [BookController::class, 'edit'])
-                ->name('books.edit');
-
-            // تحديث كتاب
-            Route::put('/books/{book}', [BookController::class, 'update'])
-                ->name('books.update');
-
-            // حذف كتاب
-            Route::delete('/books/{book}', [BookController::class, 'destroy'])
-                ->name('books.destroy');
-
-            Route::get('/notifications', [AdminNotificationController::class, 'index'])
-                ->name('notifications.index');
-
-            Route::patch('/notifications/read-all', [AdminNotificationController::class, 'markAllAsRead'])
-                ->name('notifications.read-all');
-
-            Route::patch('/notifications/{notification}/read', [AdminNotificationController::class, 'markAsRead'])
-                ->name('notifications.read');
-
-            Route::get('/activity-dashboard', [ActivityLogController::class, 'dashboard'])
-                ->name('activity-dashboard');
-
-            // سجل النشاط للقراءة فقط
-            Route::get('/activity-logs', [ActivityLogController::class, 'index'])
-                ->name('activity-logs.index');
-
-            Route::get('/activity-logs/{activityLog}', [ActivityLogController::class, 'show'])
-                ->name('activity-logs.show');
-
+            Route::get('/activity-dashboard', [ActivityLogController::class, 'dashboard'])->name('activity-dashboard');
+            Route::get('/activity-logs', [ActivityLogController::class, 'index'])->name('activity-logs.index');
+            Route::get('/activity-logs/{activityLog}', [ActivityLogController::class, 'show'])->name('activity-logs.show');
         });
 
-    // ==============================
-    // Teacher Routes
-    // ==============================
-
     Route::middleware('role:teacher')->group(function () {
-
-        Route::get('/teacher/dashboard', function () {
-            return view('dashboard.teacher');
-        })->name('teacher.dashboard');
-
+        Route::get('/teacher/dashboard', fn () => view('dashboard.teacher'))->name('teacher.dashboard');
     });
-
-    // ==============================
-    // Student Routes
-    // ==============================
 
     Route::middleware('role:student')->group(function () {
-
-        Route::get('/student/dashboard', function () {
-            return view('dashboard.student');
-        })->name('student.dashboard');
-
-        Route::get('/student/subjects', [SubjectController::class, 'studentIndex'])
-            ->name('student.subjects.index');
-
+        Route::get('/student/dashboard', fn () => view('dashboard.student'))->name('student.dashboard');
+        Route::get('/student/subjects', [SubjectController::class, 'studentIndex'])->name('student.subjects.index');
     });
-
 });
