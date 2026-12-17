@@ -166,4 +166,80 @@ class AdminTeacherManagementTest extends TestCase
 
         $this->assertDatabaseHas('users', ['id' => $teacher->id, 'is_active' => false]);
     }
+
+    public function test_admin_can_assign_and_replace_teacher_grade_subjects(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
+        $teacher = User::factory()->create(['role' => 'teacher', 'is_active' => true]);
+        $stage = Stage::create(['name' => 'Secondary']);
+        $grade = Grade::create(['stage_id' => $stage->id, 'name' => 'Grade 11']);
+        $subject = Subject::create(['name' => 'Mathematics']);
+        $anotherSubject = Subject::create(['name' => 'Physics']);
+
+        $math = GradeSubject::create([
+            'grade_id' => $grade->id,
+            'subject_id' => $subject->id,
+        ]);
+        $physics = GradeSubject::create([
+            'grade_id' => $grade->id,
+            'subject_id' => $anotherSubject->id,
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.teachers.assignments', $teacher))
+            ->assertOk()
+            ->assertSee('توزيع المواد والصفوف')
+            ->assertSee('Mathematics')
+            ->assertSee('Physics');
+
+        $this->actingAs($admin)
+            ->put(route('admin.teachers.assignments.update', $teacher), [
+                'grade_subject_ids' => [$math->id, $physics->id],
+            ])
+            ->assertRedirect(route('admin.teachers.assignments', $teacher));
+
+        $this->assertDatabaseHas('teacher_grade_subject', [
+            'teacher_id' => $teacher->id,
+            'grade_subject_id' => $math->id,
+        ]);
+        $this->assertDatabaseHas('teacher_grade_subject', [
+            'teacher_id' => $teacher->id,
+            'grade_subject_id' => $physics->id,
+        ]);
+
+        $this->actingAs($admin)
+            ->put(route('admin.teachers.assignments.update', $teacher), [
+                'grade_subject_ids' => [$physics->id],
+            ])
+            ->assertRedirect(route('admin.teachers.assignments', $teacher));
+
+        $this->assertDatabaseMissing('teacher_grade_subject', [
+            'teacher_id' => $teacher->id,
+            'grade_subject_id' => $math->id,
+        ]);
+        $this->assertDatabaseHas('teacher_grade_subject', [
+            'teacher_id' => $teacher->id,
+            'grade_subject_id' => $physics->id,
+        ]);
+    }
+
+    public function test_teacher_assignments_are_admin_only_and_validate_grade_subject_ids(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
+        $teacher = User::factory()->create(['role' => 'teacher', 'is_active' => true]);
+        $student = User::factory()->create(['role' => 'student', 'is_active' => true]);
+
+        $this->actingAs($student)
+            ->get(route('admin.teachers.assignments', $teacher))
+            ->assertForbidden();
+
+        $this->actingAs($admin)
+            ->put(route('admin.teachers.assignments.update', $teacher), [
+                'grade_subject_ids' => [999999],
+            ])
+            ->assertSessionHasErrors('grade_subject_ids.0');
+
+        $this->assertDatabaseCount('teacher_grade_subject', 0);
+    }
+
 }

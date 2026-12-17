@@ -55,6 +55,8 @@ Route::middleware('auth')->group(function () {
             Route::get('/teachers', [TeacherController::class, 'index'])->name('teachers.index');
             Route::get('/teachers/create', [TeacherController::class, 'create'])->name('teachers.create');
             Route::post('/teachers', [TeacherController::class, 'store'])->name('teachers.store');
+            Route::get('/teachers/{teacher}/assignments', [TeacherController::class, 'assignments'])->name('teachers.assignments');
+            Route::put('/teachers/{teacher}/assignments', [TeacherController::class, 'updateAssignments'])->name('teachers.assignments.update');
             Route::get('/teachers/{teacher}/edit', [TeacherController::class, 'edit'])->name('teachers.edit');
             Route::put('/teachers/{teacher}', [TeacherController::class, 'update'])->name('teachers.update');
             Route::patch('/teachers/{teacher}/status', [TeacherController::class, 'toggleStatus'])->name('teachers.status');
