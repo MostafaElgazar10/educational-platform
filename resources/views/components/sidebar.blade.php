@@ -7,7 +7,7 @@
     @if(auth()->user()->role === 'admin')
 
         <a href="{{ route('admin.dashboard') }}" class="sidebar-link">الرئيسية</a>
-        <a href="#" class="sidebar-link">إدارة الطلاب</a>
+        <a href="{{ route('admin.students.index') }}" class="sidebar-link">إدارة الطلاب</a>
         <a href="#" class="sidebar-link">إدارة المعلمين</a>
 
         <a href="{{ route('admin.stages.index') }}" class="sidebar-link">المراحل الدراسية</a>
