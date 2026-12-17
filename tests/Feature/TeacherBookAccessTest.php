@@ -192,6 +192,47 @@ class TeacherBookAccessTest extends TestCase
         Storage::disk('public')->assertMissing($coverPath);
     }
 
+    public function test_secure_files_command_moves_and_verifies_legacy_public_pdfs(): void
+    {
+        $book = $this->makeBook($this->teacher, $this->assigned);
+        $path = 'books/files/migration-test.pdf';
+        $contents = '%PDF-1.4 migration test';
+        Storage::disk('public')->put($path, $contents);
+
+        $book->files()->create([
+            'file_name' => 'migration-test.pdf',
+            'file_path' => $path,
+            'file_type' => 'application/pdf',
+            'file_size' => strlen($contents),
+        ]);
+
+        $this->artisan('books:secure-files')->assertExitCode(0);
+
+        Storage::disk('local')->assertExists($path);
+        Storage::disk('public')->assertMissing($path);
+        $this->assertSame($contents, Storage::disk('local')->get($path));
+    }
+
+    public function test_secure_files_command_preserves_conflicting_copies_and_fails(): void
+    {
+        $book = $this->makeBook($this->teacher, $this->assigned);
+        $path = 'books/files/conflicting-copy.pdf';
+        Storage::disk('public')->put($path, '%PDF-public-copy');
+        Storage::disk('local')->put($path, '%PDF-different-private-copy');
+
+        $book->files()->create([
+            'file_name' => 'conflicting-copy.pdf',
+            'file_path' => $path,
+            'file_type' => 'application/pdf',
+            'file_size' => 15,
+        ]);
+
+        $this->artisan('books:secure-files')->assertExitCode(1);
+
+        Storage::disk('public')->assertExists($path);
+        Storage::disk('local')->assertExists($path);
+    }
+
     private function makeBook(User $teacher, GradeSubject $gradeSubject): Book
     {
         return Book::create([
