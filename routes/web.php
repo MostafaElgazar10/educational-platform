@@ -8,7 +8,9 @@ use App\Http\Controllers\Admin\StageController;
 use App\Http\Controllers\Admin\StudentController;
 use App\Http\Controllers\Admin\TeacherController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BookFileController;
 use App\Http\Controllers\SubjectController;
+use App\Http\Controllers\Teacher\BookController as TeacherBookController;
 use Illuminate\Support\Facades\Route;
 
 // ==============================
@@ -92,6 +94,7 @@ Route::middleware('auth')->group(function () {
             Route::get('/books/{book}/edit', [BookController::class, 'edit'])->name('books.edit');
             Route::put('/books/{book}', [BookController::class, 'update'])->name('books.update');
             Route::delete('/books/{book}', [BookController::class, 'destroy'])->name('books.destroy');
+            Route::get('/book-files/{bookFile}', [BookFileController::class, 'show'])->name('books.files.show');
 
             Route::get('/notifications', [AdminNotificationController::class, 'index'])->name('notifications.index');
             Route::patch('/notifications/read-all', [AdminNotificationController::class, 'markAllAsRead'])->name('notifications.read-all');
@@ -102,9 +105,19 @@ Route::middleware('auth')->group(function () {
             Route::get('/activity-logs/{activityLog}', [ActivityLogController::class, 'show'])->name('activity-logs.show');
         });
 
-    Route::middleware('role:teacher')->group(function () {
-        Route::get('/teacher/dashboard', fn () => view('dashboard.teacher'))->name('teacher.dashboard');
-    });
+    Route::middleware('role:teacher')
+        ->prefix('teacher')
+        ->name('teacher.')
+        ->group(function () {
+            Route::get('/dashboard', fn () => view('dashboard.teacher'))->name('dashboard');
+            Route::get('/books', [TeacherBookController::class, 'index'])->name('books.index');
+            Route::get('/books/create', [TeacherBookController::class, 'create'])->name('books.create');
+            Route::post('/books', [TeacherBookController::class, 'store'])->name('books.store');
+            Route::get('/books/{book}/edit', [TeacherBookController::class, 'edit'])->name('books.edit');
+            Route::put('/books/{book}', [TeacherBookController::class, 'update'])->name('books.update');
+            Route::delete('/books/{book}', [TeacherBookController::class, 'destroy'])->name('books.destroy');
+            Route::get('/book-files/{bookFile}', [BookFileController::class, 'show'])->name('books.files.show');
+        });
 
     Route::middleware('role:student')->group(function () {
         Route::get('/student/dashboard', fn () => view('dashboard.student'))->name('student.dashboard');
