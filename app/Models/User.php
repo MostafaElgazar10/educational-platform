@@ -82,8 +82,12 @@ class User extends Authenticatable
     // Teacher subject and grade assignments
     public function teachingAssignments(): BelongsToMany
     {
-        return $this->belongsToMany(GradeSubject::class, 'teacher_grade_subject')
-            ->withTimestamps();
+        return $this->belongsToMany(
+            GradeSubject::class,
+            'teacher_grade_subject',
+            'teacher_id',
+            'grade_subject_id'
+        )->withTimestamps();
     }
 
     // Teacher Books
