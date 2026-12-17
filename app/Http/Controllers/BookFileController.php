@@ -12,7 +12,7 @@ class BookFileController extends Controller
         $user = auth()->user();
         $book = $bookFile->book;
 
-        abort_unless($book, 404);
+        abort_unless($book && $user, 404);
 
         if ($user->role === 'teacher') {
             abort_unless(
@@ -26,19 +26,20 @@ class BookFileController extends Controller
             abort(403);
         }
 
+        // Never fall back to the public disk: it bypasses this authorization route.
         $disk = Storage::disk('local');
         $path = $bookFile->file_path;
-
-        if (! $disk->exists($path)) {
-            $disk = Storage::disk('public');
-        }
 
         abort_unless($disk->exists($path), 404);
 
         return $disk->response(
             $path,
             $bookFile->file_name,
-            ['Content-Type' => 'application/pdf', 'X-Content-Type-Options' => 'nosniff']
+            [
+                'Content-Type' => 'application/pdf',
+                'X-Content-Type-Options' => 'nosniff',
+                'Cache-Control' => 'private, no-store',
+            ]
         );
     }
 }
