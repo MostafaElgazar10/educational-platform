@@ -7,6 +7,7 @@ use App\Models\Book;
 use App\Models\BookFile;
 use App\Models\GradeSubject;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
@@ -148,16 +149,20 @@ class BookController extends Controller
         $paths = $book->files()->pluck('file_path')->all();
         $cover = $book->cover_image;
 
-        $book->delete();
+        DB::transaction(function () use ($book, $paths, $cover): void {
+            $book->delete();
 
-        foreach ($paths as $path) {
-            Storage::disk('local')->delete($path);
-            Storage::disk('public')->delete($path);
-        }
+            DB::afterCommit(static function () use ($paths, $cover): void {
+                foreach ($paths as $path) {
+                    Storage::disk('local')->delete($path);
+                    Storage::disk('public')->delete($path);
+                }
 
-        if ($cover) {
-            Storage::disk('public')->delete($cover);
-        }
+                if ($cover) {
+                    Storage::disk('public')->delete($cover);
+                }
+            });
+        });
 
         return redirect()->route('teacher.books.index')->with('success', 'تم حذف الكتاب بنجاح.');
     }
