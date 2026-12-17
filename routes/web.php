@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\AdminNotificationController;
 use App\Http\Controllers\Admin\BookController;
 use App\Http\Controllers\Admin\GradeController;
 use App\Http\Controllers\Admin\StageController;
+use App\Http\Controllers\Admin\StudentController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\SubjectController;
 use Illuminate\Support\Facades\Route;
@@ -40,6 +41,14 @@ Route::middleware('auth')->group(function () {
         ->name('admin.')
         ->group(function () {
             Route::get('/dashboard', fn () => view('dashboard.admin'))->name('dashboard');
+
+            // Student Management
+            Route::get('/students', [StudentController::class, 'index'])->name('students.index');
+            Route::get('/students/create', [StudentController::class, 'create'])->name('students.create');
+            Route::post('/students', [StudentController::class, 'store'])->name('students.store');
+            Route::get('/students/{student}/edit', [StudentController::class, 'edit'])->name('students.edit');
+            Route::put('/students/{student}', [StudentController::class, 'update'])->name('students.update');
+            Route::patch('/students/{student}/status', [StudentController::class, 'toggleStatus'])->name('students.status');
 
             // Stages Management
             Route::get('/stages', [StageController::class, 'index'])->name('stages.index');
