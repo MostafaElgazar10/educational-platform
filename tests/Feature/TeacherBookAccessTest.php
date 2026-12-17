@@ -146,6 +146,52 @@ class TeacherBookAccessTest extends TestCase
         Storage::disk('public')->assertMissing($file->file_path);
     }
 
+    public function test_teacher_cannot_download_a_pdf_that_exists_only_on_the_public_disk(): void
+    {
+        $book = $this->makeBook($this->teacher, $this->assigned);
+        $path = 'books/files/legacy-public.pdf';
+        Storage::disk('public')->put($path, '%PDF-1.4 legacy');
+
+        $file = BookFile::create([
+            'book_id' => $book->id,
+            'file_name' => 'legacy-public.pdf',
+            'file_path' => $path,
+            'file_type' => 'application/pdf',
+            'file_size' => 16,
+        ]);
+
+        $this->actingAs($this->teacher)
+            ->get(route('teacher.books.files.show', $file))
+            ->assertNotFound();
+    }
+
+    public function test_deleting_book_removes_files_only_after_the_book_is_deleted(): void
+    {
+        $book = $this->makeBook($this->teacher, $this->assigned);
+        $privatePath = 'books/files/delete-private.pdf';
+        $legacyPath = 'books/files/delete-legacy.pdf';
+        $coverPath = 'books/covers/delete-cover.jpg';
+
+        Storage::disk('local')->put($privatePath, '%PDF-private');
+        Storage::disk('public')->put($legacyPath, '%PDF-legacy');
+        Storage::disk('public')->put($coverPath, 'cover');
+
+        $book->update(['cover_image' => $coverPath]);
+        $book->files()->createMany([
+            ['file_name' => 'private.pdf', 'file_path' => $privatePath, 'file_type' => 'application/pdf', 'file_size' => 12],
+            ['file_name' => 'legacy.pdf', 'file_path' => $legacyPath, 'file_type' => 'application/pdf', 'file_size' => 11],
+        ]);
+
+        $this->actingAs($this->teacher)
+            ->delete(route('teacher.books.destroy', $book))
+            ->assertRedirect(route('teacher.books.index'));
+
+        $this->assertDatabaseMissing('books', ['id' => $book->id]);
+        Storage::disk('local')->assertMissing($privatePath);
+        Storage::disk('public')->assertMissing($legacyPath);
+        Storage::disk('public')->assertMissing($coverPath);
+    }
+
     private function makeBook(User $teacher, GradeSubject $gradeSubject): Book
     {
         return Book::create([
