@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\BookController;
 use App\Http\Controllers\Admin\GradeController;
 use App\Http\Controllers\Admin\StageController;
 use App\Http\Controllers\Admin\StudentController;
+use App\Http\Controllers\Admin\TeacherController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\SubjectController;
 use Illuminate\Support\Facades\Route;
@@ -49,6 +50,14 @@ Route::middleware('auth')->group(function () {
             Route::get('/students/{student}/edit', [StudentController::class, 'edit'])->name('students.edit');
             Route::put('/students/{student}', [StudentController::class, 'update'])->name('students.update');
             Route::patch('/students/{student}/status', [StudentController::class, 'toggleStatus'])->name('students.status');
+
+            // Teacher Management
+            Route::get('/teachers', [TeacherController::class, 'index'])->name('teachers.index');
+            Route::get('/teachers/create', [TeacherController::class, 'create'])->name('teachers.create');
+            Route::post('/teachers', [TeacherController::class, 'store'])->name('teachers.store');
+            Route::get('/teachers/{teacher}/edit', [TeacherController::class, 'edit'])->name('teachers.edit');
+            Route::put('/teachers/{teacher}', [TeacherController::class, 'update'])->name('teachers.update');
+            Route::patch('/teachers/{teacher}/status', [TeacherController::class, 'toggleStatus'])->name('teachers.status');
 
             // Stages Management
             Route::get('/stages', [StageController::class, 'index'])->name('stages.index');
