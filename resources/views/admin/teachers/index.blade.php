@@ -61,6 +61,7 @@
                         @endif
                     </td>
                     <td class="academic-actions">
+                        <a class="academic-btn academic-btn-light" href="{{ route('admin.teachers.assignments', $teacher) }}">المواد والصفوف</a>
                         <a class="academic-btn academic-btn-light" href="{{ route('admin.teachers.edit', $teacher) }}">تعديل</a>
                         <form method="POST" action="{{ route('admin.teachers.status', $teacher) }}" onsubmit="return confirm('هل تريد {{ $teacher->is_active ? 'تعطيل' : 'تفعيل' }} حساب هذا المعلم؟')">
                             @csrf
