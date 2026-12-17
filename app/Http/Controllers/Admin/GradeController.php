@@ -73,7 +73,11 @@ class GradeController extends Controller
 
     public function destroy(Grade $grade)
     {
-        if ($grade->gradeSubjects()->whereHas('books')->orWhereHas('exams')->exists()) {
+        if ($grade->gradeSubjects()
+            ->where(function ($query) {
+                $query->whereHas('books')->orWhereHas('exams');
+            })
+            ->exists()) {
             return back()->with('error', 'لا يمكن حذف الصف لوجود كتب أو امتحانات مرتبطة به.');
         }
 
