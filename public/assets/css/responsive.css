@@ -1,0 +1,33 @@
+
+@media (max-width: 768px) {
+    .navbar {
+        padding: 12px 15px;
+    }
+
+    .navbar-container {
+        flex-direction: column;
+    }
+
+    .navbar-links {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .app-wrapper {
+        flex-direction: column;
+    }
+
+    .app-sidebar {
+        width: 100%;
+        border-left: none;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .app-content {
+        padding: 20px 15px;
+    }
+
+    .auth-card {
+        padding: 25px 18px;
+    }
+}

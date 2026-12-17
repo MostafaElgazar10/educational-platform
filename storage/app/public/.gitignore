@@ -1,0 +1,8 @@
+﻿*
+!.gitignore
+
+!books/
+books/*
+!books/covers/
+books/covers/*
+!books/covers/*.jpg

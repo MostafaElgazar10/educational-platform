@@ -1,0 +1,474 @@
+.activity-log-page {
+    --al-ink: #1e293b;
+    --al-muted: #748197;
+    --al-line: #e7ecf3;
+    --al-surface: #fff;
+    --al-soft: #f7f9fc;
+    --al-primary: #315fbd;
+    max-width: 1500px;
+    margin-inline: auto;
+    padding-bottom: 48px;
+    color: var(--al-ink);
+}
+
+.activity-log-page .activity-log-header,
+.activity-log-page .activity-log-table-heading,
+.activity-log-page .activity-log-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.activity-log-page .activity-log-header {
+    margin-bottom: 24px;
+}
+
+.activity-log-page .activity-log-header h1 {
+    margin: 0 0 5px;
+    color: var(--al-ink);
+    font-size: 27px;
+    font-weight: 800;
+}
+
+.activity-log-page .activity-log-header p,
+.activity-log-page .activity-log-table-heading p,
+.activity-log-page .activity-log-section-heading p {
+    margin: 0;
+    color: var(--al-muted);
+    font-size: 13px;
+}
+
+.activity-log-page .activity-log-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.activity-log-page .activity-log-stat {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 92px;
+    padding: 18px 20px;
+    border: 1px solid var(--al-line);
+    border-radius: 13px;
+    background: var(--al-surface);
+    box-shadow: 0 4px 18px rgba(30, 41, 59, .035);
+}
+
+.activity-log-page .activity-log-stat span {
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.activity-log-page .activity-log-stat strong {
+    color: var(--al-ink);
+    font-size: 25px;
+    font-weight: 800;
+}
+
+.activity-log-page .activity-log-stat--created strong { color: #16834f; }
+.activity-log-page .activity-log-stat--updated strong { color: #315fbd; }
+.activity-log-page .activity-log-stat--deleted strong { color: #c33b49; }
+
+.activity-log-page .activity-log-filters,
+.activity-log-page .activity-log-table-card,
+.activity-log-page .activity-log-detail-card {
+    margin-bottom: 20px;
+    overflow: hidden;
+    border: 1px solid var(--al-line);
+    border-radius: 14px;
+    background: var(--al-surface);
+    box-shadow: 0 4px 20px rgba(30, 41, 59, .04);
+}
+
+.activity-log-page .activity-log-filters {
+    padding: 20px 22px;
+}
+
+.activity-log-page .activity-log-section-heading {
+    margin-bottom: 16px;
+}
+
+.activity-log-page .activity-log-section-heading h2,
+.activity-log-page .activity-log-table-heading h2 {
+    margin: 0 0 4px;
+    color: var(--al-ink);
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.activity-log-page .activity-log-filter-form {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(150px, 1fr));
+    gap: 13px;
+}
+
+.activity-log-page .activity-log-filter-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.activity-log-page .activity-log-filter-form input,
+.activity-log-page .activity-log-filter-form select {
+    width: 100%;
+    min-height: 42px;
+    padding: 8px 11px;
+    border: 1px solid #dfe5ed;
+    border-radius: 8px;
+    outline: none;
+    background: #fff;
+    color: var(--al-ink);
+    font: inherit;
+    font-weight: 400;
+}
+
+.activity-log-page .activity-log-filter-form input:focus,
+.activity-log-page .activity-log-filter-form select:focus {
+    border-color: #7da1e8;
+    box-shadow: 0 0 0 3px rgba(49, 95, 189, .12);
+}
+
+.activity-log-page .activity-log-filter-actions {
+    display: flex;
+    align-items: end;
+    gap: 9px;
+    grid-column: 1 / -1;
+    padding-top: 2px;
+}
+
+.activity-log-page .activity-log-button,
+.activity-log-page .activity-log-details-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 39px;
+    padding: 8px 14px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 800;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background .18s ease, border-color .18s ease, color .18s ease;
+}
+
+.activity-log-page .activity-log-button--primary {
+    background: var(--al-primary);
+    color: #fff;
+    cursor: pointer;
+}
+
+.activity-log-page .activity-log-button--primary:hover {
+    background: #244b9b;
+    color: #fff;
+}
+
+.activity-log-page .activity-log-button--secondary {
+    border-color: #dce3ed;
+    background: #fff;
+    color: #475569;
+}
+
+.activity-log-page .activity-log-button--secondary:hover {
+    border-color: #b8c5d8;
+    background: #f8fafc;
+    color: var(--al-ink);
+}
+
+.activity-log-page .activity-log-table-heading {
+    padding: 19px 22px;
+    border-bottom: 1px solid #edf0f5;
+}
+
+.activity-log-page .activity-log-count {
+    padding: 7px 12px;
+    border-radius: 8px;
+    background: #edf3ff;
+    color: var(--al-primary);
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.activity-log-page .activity-log-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.activity-log-page .activity-log-table {
+    width: 100%;
+    min-width: 900px;
+    border-collapse: collapse;
+    text-align: right;
+}
+
+.activity-log-page .activity-log-table thead th {
+    padding: 14px 13px;
+    border-bottom: 1px solid var(--al-line);
+    background: var(--al-soft);
+    color: #58667b;
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.activity-log-page .activity-log-table tbody td,
+.activity-log-page .activity-log-table tbody th {
+    padding: 13px;
+    border-bottom: 1px solid #edf0f5;
+    color: #475569;
+    font-size: 12px;
+    vertical-align: middle;
+}
+
+.activity-log-page .activity-log-table tbody tr:last-child td,
+.activity-log-page .activity-log-table tbody tr:last-child th {
+    border-bottom: 0;
+}
+
+.activity-log-page .activity-log-table tbody tr:hover {
+    background: #fafbfe;
+}
+
+.activity-log-page .activity-log-id,
+.activity-log-page .activity-log-date {
+    color: #7b8798 !important;
+    white-space: nowrap;
+}
+
+.activity-log-page .activity-log-target {
+    max-width: 260px;
+    font-weight: 800;
+    color: #263248 !important;
+}
+
+.activity-log-page .activity-log-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 62px;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.activity-log-page .activity-log-badge--created {
+    background: #e8f7ef;
+    color: #167a4d;
+}
+
+.activity-log-page .activity-log-badge--updated {
+    background: #edf3ff;
+    color: #315fbd;
+}
+
+.activity-log-page .activity-log-badge--deleted {
+    background: #fff0f1;
+    color: #b8313a;
+}
+
+.activity-log-page .activity-log-badge--attached,
+.activity-log-page .activity-log-badge--login_succeeded {
+    background: #e8f7ef;
+    color: #167a4d;
+}
+
+.activity-log-page .activity-log-badge--detached,
+.activity-log-page .activity-log-badge--logout {
+    background: #f1f3f6;
+    color: #58667b;
+}
+
+.activity-log-page .activity-log-badge--login_failed {
+    background: #fff0f1;
+    color: #b8313a;
+}
+
+.activity-log-page .activity-log-badge--unknown {
+    background: #f1f3f6;
+    color: #64748b;
+}
+
+.activity-log-page .activity-log-details-link {
+    min-height: 33px;
+    padding: 6px 11px;
+    border-color: #dbe5f6;
+    background: #f5f8ff;
+    color: var(--al-primary);
+}
+
+.activity-log-page .activity-log-details-link:hover {
+    border-color: #b6c8ed;
+    background: #eaf0ff;
+}
+
+.activity-log-page .activity-log-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    padding: 38px 15px;
+    color: var(--al-muted);
+    text-align: center;
+}
+
+.activity-log-page .activity-log-empty strong {
+    color: #475569;
+    font-size: 14px;
+}
+
+.activity-log-page .activity-log-empty span {
+    font-size: 12px;
+}
+
+.activity-log-page .activity-log-pagination {
+    padding: 15px 20px;
+    border-top: 1px solid #edf0f5;
+}
+
+.activity-log-page .activity-log-pagination nav {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.activity-log-page .activity-log-pagination a,
+.activity-log-page .activity-log-pagination span {
+    color: #475569;
+}
+
+.activity-log-page .activity-log-pagination a:hover {
+    color: var(--al-primary);
+}
+
+.activity-log-page .activity-log-alert {
+    margin-bottom: 18px;
+    padding: 13px 16px;
+    border: 1px solid #f5c6cb;
+    border-radius: 9px;
+    background: #fff1f1;
+    color: #a52b36;
+    font-size: 13px;
+}
+
+.activity-log-page .activity-log-alert ul {
+    margin: 7px 0 0;
+    padding-right: 20px;
+}
+
+.activity-log-page .activity-log-detail-card {
+    padding: 21px 23px;
+}
+
+.activity-log-page .activity-log-detail-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 17px;
+    border-bottom: 1px solid #edf0f5;
+}
+
+.activity-log-page .activity-log-detail-id {
+    color: var(--al-muted);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.activity-log-page .activity-log-meta {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 24px;
+    margin: 20px 0 0;
+}
+
+.activity-log-page .activity-log-meta dt {
+    margin-bottom: 5px;
+    color: var(--al-muted);
+    font-size: 12px;
+}
+
+.activity-log-page .activity-log-meta dd {
+    margin: 0;
+    color: var(--al-ink);
+    font-size: 14px;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+
+.activity-log-page .activity-log-changes {
+    padding: 0;
+}
+
+.activity-log-page .activity-log-changes .activity-log-table {
+    min-width: 560px;
+}
+
+.activity-log-page .activity-log-changes-table pre {
+    margin: 0;
+    color: inherit;
+    font: inherit;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 900px) {
+    .activity-log-page .activity-log-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .activity-log-page .activity-log-filter-form {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 560px) {
+    .activity-log-page .activity-log-header h1 {
+        font-size: 23px;
+    }
+
+    .activity-log-page .activity-log-stats {
+        gap: 9px;
+    }
+
+    .activity-log-page .activity-log-stat {
+        align-items: flex-start;
+        flex-direction: column;
+        min-height: 82px;
+        padding: 13px;
+    }
+
+    .activity-log-page .activity-log-stat strong {
+        font-size: 21px;
+    }
+
+    .activity-log-page .activity-log-filter-form,
+    .activity-log-page .activity-log-meta {
+        grid-template-columns: 1fr;
+    }
+
+    .activity-log-page .activity-log-filter-actions {
+        flex-wrap: wrap;
+    }
+
+    .activity-log-page .activity-log-filters,
+    .activity-log-page .activity-log-detail-card {
+        padding: 16px;
+    }
+
+    .activity-log-page .activity-log-changes {
+        padding: 0;
+    }
+}

@@ -1,0 +1,433 @@
+/* =====================================================
+   SUBJECTS MANAGEMENT  (v8)
+   كل الكلاسات بادئة بـ sj- علشان ما يتعارضش مع Bootstrap
+   أو أي ستايل في layouts/admin
+===================================================== */
+
+.subjects-page {
+    --sj-primary: #4f46e5;
+    --sj-primary-dark: #4338ca;
+    --sj-primary-soft: #eef0ff;
+    --sj-text: #1b2440;
+    --sj-muted: #7a859c;
+    --sj-line: #e8ebf3;
+    --sj-surface: #ffffff;
+    --sj-bg-soft: #f7f8fc;
+    --sj-chip-bg: #e8f1ff;
+    --sj-chip-text: #1f5fb8;
+    --sj-danger: #d83a43;
+    --sj-danger-soft: #fff0f1;
+    --sj-warn: #9a6200;
+    --sj-warn-soft: #fff6e0;
+
+    direction: rtl;
+    color: var(--sj-text);
+    padding-top: 28px;
+    padding-bottom: 48px;
+}
+
+/* ==================== Header ==================== */
+
+.subjects-page .sj-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 26px;
+}
+
+.subjects-page .sj-title {
+    margin: 0 0 6px;
+    font-size: 27px;
+    font-weight: 800;
+    color: var(--sj-text);
+}
+
+.subjects-page .sj-subtitle {
+    margin: 0;
+    font-size: 14px;
+    color: var(--sj-muted);
+}
+
+/* ---- زر الإضافة (مستقل تماماً عن .btn-primary) ---- */
+
+.subjects-page .sj-btn-add {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 22px;
+    border-radius: 12px;
+    border: 0;
+    background: var(--sj-primary);
+    color: #fff !important;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 0 6px 16px rgba(79, 70, 229, 0.28);
+    transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.subjects-page .sj-btn-add:hover,
+.subjects-page .sj-btn-add:focus-visible {
+    background: var(--sj-primary-dark);
+    box-shadow: 0 8px 20px rgba(79, 70, 229, 0.36);
+    color: #fff !important;
+}
+
+.subjects-page .sj-btn-add:focus-visible {
+    outline: 3px solid rgba(79, 70, 229, 0.35);
+    outline-offset: 2px;
+}
+
+.subjects-page .sj-btn-add--sm {
+    padding: 9px 18px;
+    font-size: 13px;
+}
+
+/* ==================== Alerts ==================== */
+
+.subjects-page .sj-alert {
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin-bottom: 18px;
+    font-size: 13px;
+}
+
+.subjects-page .sj-alert ul {
+    margin: 8px 0 0;
+    padding-right: 20px;
+}
+
+.subjects-page .sj-alert--success { background: #e8f7ef; color: #167a4d; }
+.subjects-page .sj-alert--danger  { background: var(--sj-danger-soft); color: #b8313a; }
+
+/* ==================== Panel ==================== */
+
+.subjects-page .sj-panel {
+    background: var(--sj-surface);
+    border: 1px solid var(--sj-line);
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 4px 22px rgba(27, 36, 64, 0.04);
+}
+
+/* ---- Toolbar ---- */
+
+.subjects-page .sj-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--sj-line);
+}
+
+.subjects-page .sj-toolbar__count {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    font-size: 14px;
+    color: var(--sj-muted);
+}
+
+.subjects-page .sj-toolbar__count strong {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--sj-text);
+}
+
+.subjects-page .sj-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 300px;
+    max-width: 100%;
+    padding: 0 14px;
+    height: 42px;
+    background: var(--sj-bg-soft);
+    border: 1px solid var(--sj-line);
+    border-radius: 11px;
+    color: var(--sj-muted);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.subjects-page .sj-search:focus-within {
+    background: #fff;
+    border-color: var(--sj-primary);
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+}
+
+.subjects-page .sj-search input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    font-size: 13px;
+    color: var(--sj-text);
+}
+
+/* ==================== Columns ==================== */
+
+.subjects-page .sj-head,
+.subjects-page .sj-row {
+    display: grid;
+    grid-template-columns: minmax(220px, 1.3fr) minmax(260px, 2fr) auto;
+    column-gap: 24px;
+    align-items: center;
+    padding-inline: 24px;
+}
+
+.subjects-page .sj-head {
+    padding-block: 12px;
+    background: var(--sj-bg-soft);
+    border-bottom: 1px solid var(--sj-line);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--sj-muted);
+}
+
+.subjects-page .sj-head span:last-child {
+    text-align: end;
+}
+
+/* ==================== Rows ==================== */
+
+.subjects-page .sj-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.subjects-page .sj-row {
+    padding-block: 18px;
+    border-bottom: 1px solid var(--sj-line);
+    transition: background 0.15s ease;
+}
+
+.subjects-page .sj-row:last-child { border-bottom: 0; }
+.subjects-page .sj-row:hover { background: #fafaff; }
+.subjects-page .sj-row[hidden] { display: none; }
+
+/* المادة */
+.subjects-page .sj-cell--subject {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+}
+
+.subjects-page .sj-index {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--sj-primary-soft);
+    color: var(--sj-primary);
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.subjects-page .sj-name {
+    margin: 0 0 3px;
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--sj-text);
+}
+
+.subjects-page .sj-desc {
+    margin: 0;
+    font-size: 12.5px;
+    color: var(--sj-muted);
+    line-height: 1.6;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* الصفوف */
+.subjects-page .sj-cell--grades {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.subjects-page .sj-chip {
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: var(--sj-chip-bg);
+    color: var(--sj-chip-text);
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.subjects-page .sj-total {
+    margin-inline-start: 4px;
+    font-size: 12px;
+    color: var(--sj-muted);
+    white-space: nowrap;
+}
+
+.subjects-page .sj-empty-inline {
+    font-size: 12.5px;
+    color: var(--sj-muted);
+}
+
+/* الإجراءات — جنب بعض دايماً */
+.subjects-page .sj-cell--actions {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.subjects-page .sj-cell--actions form { margin: 0; }
+
+.subjects-page .sj-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.subjects-page .sj-action--edit {
+    background: var(--sj-warn-soft);
+    border-color: #ffe9b0;
+    color: var(--sj-warn);
+}
+
+.subjects-page .sj-action--edit:hover {
+    background: #f5b942;
+    border-color: #f5b942;
+    color: #fff;
+}
+
+.subjects-page .sj-action--delete {
+    background: var(--sj-danger-soft);
+    border-color: #ffd9dc;
+    color: var(--sj-danger);
+}
+
+.subjects-page .sj-action--delete:hover {
+    background: var(--sj-danger);
+    border-color: var(--sj-danger);
+    color: #fff;
+}
+
+.subjects-page .sj-action:focus-visible {
+    outline: 3px solid rgba(79, 70, 229, 0.3);
+    outline-offset: 2px;
+}
+
+/* ==================== Empty / No results ==================== */
+
+.subjects-page .sj-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    padding: 56px 20px;
+    color: var(--sj-muted);
+    font-size: 14px;
+}
+
+.subjects-page .sj-empty p { margin: 0; }
+
+.subjects-page .sj-no-results {
+    margin: 0;
+    padding: 36px 20px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--sj-muted);
+}
+
+.subjects-page .sj-no-results[hidden] { display: none; }
+
+/* ==================== Footer / Pagination ==================== */
+
+.subjects-page .sj-footer {
+    padding: 16px 24px;
+    border-top: 1px solid var(--sj-line);
+    background: #fff;
+}
+
+.subjects-page .sj-footer .pagination {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin: 0;
+}
+
+.subjects-page .sj-footer .page-link {
+    border: 1px solid var(--sj-line);
+    border-radius: 8px !important;
+    padding: 7px 13px;
+    font-size: 12px;
+    color: var(--sj-primary);
+    background: #fff;
+}
+
+.subjects-page .sj-footer .page-link:hover {
+    background: var(--sj-primary-soft);
+}
+
+.subjects-page .sj-footer .page-item.active .page-link {
+    background: var(--sj-primary);
+    border-color: var(--sj-primary);
+    color: #fff;
+}
+
+/* ==================== Responsive ==================== */
+
+@media (max-width: 992px) {
+    .subjects-page .sj-head { display: none; }
+
+    .subjects-page .sj-row {
+        grid-template-columns: 1fr;
+        row-gap: 14px;
+        padding-block: 18px;
+    }
+
+    .subjects-page .sj-cell--actions {
+        justify-content: flex-start;
+        padding-top: 14px;
+        border-top: 1px dashed var(--sj-line);
+    }
+}
+
+@media (max-width: 768px) {
+    .subjects-page { padding: 20px 12px 36px; }
+
+    .subjects-page .sj-title { font-size: 22px; }
+
+    .subjects-page .sj-header { align-items: stretch; }
+    .subjects-page .sj-header .sj-btn-add { width: 100%; justify-content: center; }
+
+    .subjects-page .sj-toolbar { padding: 14px 16px; }
+    .subjects-page .sj-search { width: 100%; }
+
+    .subjects-page .sj-row { padding-inline: 16px; }
+    .subjects-page .sj-footer { padding: 14px 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .subjects-page * { transition: none !important; }
+}
