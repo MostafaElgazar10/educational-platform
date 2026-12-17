@@ -150,7 +150,9 @@ class BookController extends Controller
         $cover = $book->cover_image;
 
         DB::transaction(function () use ($book, $paths, $cover): void {
-            $book->delete();
+            if (! $book->delete()) {
+                throw new \\RuntimeException('Unable to delete the book record.');
+            }
 
             DB::afterCommit(static function () use ($paths, $cover): void {
                 foreach ($paths as $path) {
