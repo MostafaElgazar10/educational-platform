@@ -50,6 +50,14 @@ Route::middleware('auth')->group(function () {
             Route::put('/students/{student}', [StudentController::class, 'update'])->name('students.update');
             Route::patch('/students/{student}/status', [StudentController::class, 'toggleStatus'])->name('students.status');
 
+            // Teacher Management
+            Route::get('/teachers', [TeacherController::class, 'index'])->name('teachers.index');
+            Route::get('/teachers/create', [TeacherController::class, 'create'])->name('teachers.create');
+            Route::post('/teachers', [TeacherController::class, 'store'])->name('teachers.store');
+            Route::get('/teachers/{teacher}/edit', [TeacherController::class, 'edit'])->name('teachers.edit');
+            Route::put('/teachers/{teacher}', [TeacherController::class, 'update'])->name('teachers.update');
+            Route::patch('/teachers/{teacher}/status', [TeacherController::class, 'toggleStatus'])->name('teachers.status');
+
             // Stages Management
             Route::get('/stages', [StageController::class, 'index'])->name('stages.index');
             Route::get('/stages/create', [StageController::class, 'create'])->name('stages.create');
