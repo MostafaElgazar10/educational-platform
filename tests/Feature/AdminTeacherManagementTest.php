@@ -2,6 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Models\Book;
+use App\Models\Exam;
+use App\Models\Grade;
+use App\Models\GradeSubject;
+use App\Models\Stage;
+use App\Models\Subject;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
@@ -55,10 +61,39 @@ class AdminTeacherManagementTest extends TestCase
         $this->assertTrue(Hash::check('NewPassword123!', $teacher->password));
     }
 
-    public function test_disabling_teacher_preserves_the_account_and_associated_content(): void
+    public function test_disabling_teacher_preserves_account_books_exams_and_activity_history(): void
     {
         $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
         $teacher = User::factory()->create(['role' => 'teacher', 'is_active' => true]);
+
+        $stage = Stage::create(['name' => 'Secondary']);
+        $grade = Grade::create(['stage_id' => $stage->id, 'name' => 'Grade 10']);
+        $subject = Subject::create(['name' => 'Science']);
+        $gradeSubject = GradeSubject::create([
+            'grade_id' => $grade->id,
+            'subject_id' => $subject->id,
+        ]);
+
+        $book = Book::create([
+            'title' => 'Teacher preservation test book',
+            'grade_subject_id' => $gradeSubject->id,
+            'teacher_id' => $teacher->id,
+            'is_published' => false,
+        ]);
+
+        $exam = Exam::create([
+            'title' => 'Teacher preservation test exam',
+            'grade_subject_id' => $gradeSubject->id,
+            'teacher_id' => $teacher->id,
+            'duration_minutes' => 30,
+            'total_marks' => 10,
+            'pass_marks' => 5,
+            'is_published' => false,
+        ]);
+
+        activity('teachers')
+            ->performedOn($teacher)
+            ->log('Teacher history preservation test');
 
         $this->actingAs($admin)
             ->patch(route('admin.teachers.status', $teacher))
@@ -68,6 +103,22 @@ class AdminTeacherManagementTest extends TestCase
             'id' => $teacher->id,
             'role' => 'teacher',
             'is_active' => false,
+        ]);
+
+        $this->assertDatabaseHas('books', [
+            'id' => $book->id,
+            'teacher_id' => $teacher->id,
+        ]);
+
+        $this->assertDatabaseHas('exams', [
+            'id' => $exam->id,
+            'teacher_id' => $teacher->id,
+        ]);
+
+        $this->assertDatabaseHas('activity_log', [
+            'subject_type' => $teacher->getMorphClass(),
+            'subject_id' => $teacher->id,
+            'description' => 'Teacher history preservation test',
         ]);
     }
 
