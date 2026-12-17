@@ -45,7 +45,7 @@
 
     <div class="academic-table-wrap">
         <table class="academic-table">
-            <thead><tr><th>المعلم</th><th>الهاتف</th><th>الكتب</th><th>الامتحانات</th><th>الحالة</th><th>الإجراءات</th></tr></thead>
+            <thead><tr><th>المعلم</th><th>الهاتف</th><th>الكتب</th><th>الامتحانات</th><th>المواد والصفوف</th><th>الحالة</th><th>الإجراءات</th></tr></thead>
             <tbody>
             @forelse($teachers as $teacher)
                 <tr>
@@ -53,6 +53,7 @@
                     <td>{{ $teacher->phone ?: '—' }}</td>
                     <td>{{ $teacher->books_count }}</td>
                     <td>{{ $teacher->exams_count }}</td>
+                    <td>{{ $teacher->teaching_assignments_count }}</td>
                     <td>
                         @if($teacher->is_active)
                             <span class="academic-chip">مفعل</span>
@@ -71,7 +72,7 @@
                     </td>
                 </tr>
             @empty
-                <tr><td colspan="6" class="academic-empty">لا يوجد معلمون مطابقون لبحثك.</td></tr>
+                <tr><td colspan="7" class="academic-empty">لا يوجد معلمون مطابقون لبحثك.</td></tr>
             @endforelse
             </tbody>
         </table>
